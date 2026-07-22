@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OmniCall | Real-Time Video & Collaboration Platform</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+
+  <!-- AUTHENTICATION SCREEN -->
+  <div id="authScreen" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="logo-badge">
+          <i class="fa-solid fa-video"></i> OmniCall
+        </div>
+        <p style="color: var(--text-sub); font-size: 0.9rem; margin-top: 0.4rem;">
+          End-to-End Encrypted Video Meetings & Real-Time Canvas Collaboration
+        </p>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="loginEmail" class="form-input" placeholder="user@example.com" value="alex@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" class="form-input" placeholder="••••••••" value="password123" required>
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-right-to-bracket"></i> Log In</button>
+        <div style="text-align: center; margin-top: 1.5rem; font-size: 0.875rem; color: var(--text-sub);">
+          New to OmniCall? <a href="#" id="showRegister" style="color: var(--primary-color); font-weight: 600; text-decoration: none;">Create an account</a>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" style="display: none;">
+        <div class="form-group">
+          <label>Display Name / Username</label>
+          <input type="text" id="regUsername" class="form-input" placeholder="Alex Rivera" required>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="regEmail" class="form-input" placeholder="alex@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="regPassword" class="form-input" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-user-plus"></i> Sign Up</button>
+        <div style="text-align: center; margin-top: 1.5rem; font-size: 0.875rem; color: var(--text-sub);">
+          Already registered? <a href="#" id="showLogin" style="color: var(--primary-color); font-weight: 600; text-decoration: none;">Log In</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- LOBBY / ROOM JOIN SCREEN -->
+  <div id="lobbyScreen" class="auth-wrapper" style="display: none;">
+    <div class="lobby-box">
+      <div class="logo-badge" style="margin-bottom: 0.5rem;">
+        <i class="fa-solid fa-video"></i> OmniCall Studio
+      </div>
+      <p style="color: var(--text-sub); margin-bottom: 2rem;">Welcome, <span id="lobbyUserName" style="color: #fff; font-weight: 700;">User</span>!</p>
+
+      <form id="joinRoomForm">
+        <div class="form-group" style="text-align: left;">
+          <label>Meeting Room ID</label>
+          <input type="text" id="roomIdInput" class="form-input" placeholder="e.g. team-standup-101" value="codealpha-lounge" required>
+        </div>
+        <div class="form-group" style="text-align: left;">
+          <label>Encryption Passcode (Optional)</label>
+          <input type="password" id="roomPasscodeInput" class="form-input" placeholder="Custom E2E Key (e.g. secret-key-123)">
+        </div>
+        <button type="submit" class="btn btn-primary" style="margin-top: 0.5rem;">
+          <i class="fa-solid fa-phone"></i> Join Video Call
+        </button>
+      </form>
+
+      <button id="logoutBtn" style="background: none; border: none; color: var(--danger-color); margin-top: 1.5rem; font-size: 0.85rem; cursor: pointer;">
+        <i class="fa-solid fa-right-from-bracket"></i> Log Out
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN CONFERENCE ROOM SCREEN -->
+  <div id="roomScreen" class="room-container" style="display: none;">
+    <div class="main-stage">
+      <!-- Top Bar -->
+      <header class="top-bar">
+        <div class="room-info">
+          <div class="logo-badge" style="font-size: 1.1rem;"><i class="fa-solid fa-video"></i> OmniCall</div>
+          <div class="room-tag"><i class="fa-solid fa-door-open"></i> Room: <span id="roomDisplayId">--</span></div>
+          <div class="security-badge"><i class="fa-solid fa-shield-halved"></i> 256-bit E2E Encrypted</div>
+        </div>
+        <div style="font-weight: 600; font-size: 0.9rem; color: var(--text-sub);" id="participantCount">
+          1 User
+        </div>
+      </header>
+
+      <!-- Video Grid -->
+      <div class="video-grid-container" id="videoGrid" data-count="1">
+        <!-- Dynamically populated video stream tiles -->
+      </div>
+
+      <!-- Control Toolbar -->
+      <div class="control-bar">
+        <button class="ctrl-btn" id="toggleMicBtn" title="Toggle Microphone"><i class="fa-solid fa-microphone"></i></button>
+        <button class="ctrl-btn" id="toggleCamBtn" title="Toggle Camera"><i class="fa-solid fa-video"></i></button>
+        <button class="ctrl-btn" id="shareScreenBtn" title="Share Screen"><i class="fa-solid fa-desktop"></i></button>
+        <button class="ctrl-btn" id="toggleWhiteboardBtn" title="Interactive Whiteboard"><i class="fa-solid fa-pen-ruler"></i></button>
+        <button class="ctrl-btn" id="toggleChatBtn" title="Encrypted Chat & Files"><i class="fa-regular fa-comments"></i></button>
+        <button class="ctrl-btn leave" id="leaveCallBtn" title="Leave Call"><i class="fa-solid fa-phone-slash"></i></button>
+      </div>
+
+      <!-- COLLAPSIBLE REAL-TIME WHITEBOARD DRAWER -->
+      <div class="whiteboard-drawer" id="whiteboardDrawer">
+        <div class="wb-toolbar">
+          <div class="wb-tools">
+            <span style="font-weight: 700; font-size: 0.9rem; margin-right: 0.5rem;"><i class="fa-solid fa-chalkboard"></i> Collaborative Board</span>
+            <button class="wb-tool-btn active" data-tool="pen" title="Pen"><i class="fa-solid fa-pen"></i></button>
+            <button class="wb-tool-btn" data-tool="line" title="Line"><i class="fa-solid fa-slash"></i></button>
+            <button class="wb-tool-btn" data-tool="rect" title="Rectangle"><i class="fa-regular fa-square"></i></button>
+            <button class="wb-tool-btn" data-tool="circle" title="Circle"><i class="fa-regular fa-circle"></i></button>
+            <button class="wb-tool-btn" data-tool="eraser" title="Eraser"><i class="fa-solid fa-eraser"></i></button>
+
+            <input type="color" id="wbColorPicker" value="#6366f1" style="border: none; background: none; width: 32px; height: 32px; cursor: pointer; border-radius: 4px;">
+            <input type="range" id="wbBrushWidth" min="1" max="20" value="3" style="width: 80px;">
+          </div>
+          <div>
+            <button class="btn" id="wbClearBtn" style="background: rgba(239, 68, 68, 0.2); color: #ef4444; padding: 0.4rem 0.8rem; font-size: 0.8rem;">
+              <i class="fa-solid fa-trash"></i> Clear Board
+            </button>
+          </div>
+        </div>
+        <div class="canvas-container">
+          <canvas id="whiteboardCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENCRYPTED CHAT & FILE SHARING SIDEBAR -->
+    <aside class="chat-sidebar" id="chatSidebar">
+      <div class="chat-header">
+        <span><i class="fa-solid fa-lock"></i> Encrypted Chat</span>
+      </div>
+
+      <div class="chat-messages" id="chatMessages">
+        <!-- Messages & shared files rendered here -->
+      </div>
+
+      <div class="chat-input-area">
+        <label for="fileUploadInput" class="btn" style="background: rgba(255,255,255,0.08); color: #fff; width: 40px; padding: 0;" title="Share File">
+          <i class="fa-solid fa-paperclip"></i>
+        </label>
+        <input type="file" id="fileUploadInput" style="display: none;">
+
+        <input type="text" id="chatInput" class="form-input" placeholder="AES-256 Encrypted message..." style="font-size: 0.85rem;">
+        <button class="btn btn-primary" id="sendChatBtn" style="width: 44px; padding: 0;"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="js/encryption.js"></script>
+  <script src="js/whiteboard.js"></script>
+  <script src="js/webrtc.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

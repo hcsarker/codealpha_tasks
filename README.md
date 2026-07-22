@@ -9,6 +9,8 @@ Welcome to the **CodeAlpha Full Stack Development Internship Repository** mainta
 | Task # | Project Name | Description | Tech Stack | Status |
 |---|---|---|---|---|
 | **Task 2** | [Social Media Platform](./social-media-platform/) | Mini social media app featuring user profiles, posts with image attachments, interactive comments, like/follow system, and glassmorphic UI. | Express.js, SQLite, HTML5, CSS3, JavaScript ES6 | ✅ Completed |
+| **Task 3** | [Project Management Tool](./project-management-tool/) | Trello/Asana-like collaborative tool with auth, Kanban boards, drag-and-drop tasks, task assignees, comments, and Socket.io notifications. | Express.js, Socket.io, SQLite, HTML5, CSS3, JS ES6 | ✅ Completed |
+| **Task 4** | [Real-Time Communication App](./realtime-communication-app/) | Video conferencing & collaboration app with multi-user WebRTC calls, screen sharing, real-time canvas whiteboard, encrypted chat, & file sharing. | WebRTC, Socket.io, Express.js, Web Crypto API | ✅ Completed |
 
 ---
 
@@ -30,19 +32,20 @@ To explore or run any project locally:
    ```
 
 2. **Navigate to the target project directory:**
-   ```bash
-   cd social-media-platform
-   ```
+   - For Task 2: `cd social-media-platform` (Port 3000)
+   - For Task 3: `cd project-management-tool` (Port 3001)
+   - For Task 4: `cd realtime-communication-app` (Port 3002)
 
 3. **Install dependencies & start:**
    ```bash
    npm install
-   npm run seed
    npm start
    ```
 
 4. **Access in browser:**
-   Open `http://localhost:3000`
+   - **Task 2 (Social Media Platform)**: `http://localhost:3000`
+   - **Task 3 (Project Management Tool)**: `http://localhost:3001`
+   - **Task 4 (Real-Time Communication App)**: `http://localhost:3002`
 
 ---
 

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow | Collaborative Project Management Tool</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+
+  <!-- AUTHENTICATION SCREEN -->
+  <div id="authScreen" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="logo-brand" style="justify-content: center; margin-bottom: 0.5rem;">
+          <div class="logo-icon"><i class="fa-solid fa-list-check"></i></div>
+          <span>TaskFlow</span>
+        </div>
+        <p id="authSubtitle">Collaborate, manage tasks, and track projects in real-time.</p>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="loginEmail" class="form-input" placeholder="hridoy@example.com" value="hridoy@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" class="form-input" placeholder="••••••••" value="password123" required>
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-right-to-bracket"></i> Log In</button>
+        <div class="auth-switch">
+          Don't have an account? <a href="#" id="showRegister">Create one</a>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" style="display: none;">
+        <div class="form-group">
+          <label>Full Name / Username</label>
+          <input type="text" id="regUsername" class="form-input" placeholder="John Doe" required>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="regEmail" class="form-input" placeholder="john@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="regPassword" class="form-input" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-user-plus"></i> Sign Up</button>
+        <div class="auth-switch">
+          Already have an account? <a href="#" id="showLogin">Log In</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP SCREEN -->
+  <div id="appScreen" style="display: none; width: 100vw; height: 100vh;">
+    <div id="app">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="logo-brand">
+          <div class="logo-icon"><i class="fa-solid fa-list-check"></i></div>
+          <span>TaskFlow</span>
+        </div>
+
+        <div class="nav-section-title">Projects</div>
+        <ul id="projectList" class="project-list">
+          <!-- Dynamically populated -->
+        </ul>
+
+        <button class="btn" style="background: rgba(255,255,255,0.05); color: #fff; margin-bottom: 1.5rem; font-size: 0.85rem;" id="openNewProjectModal">
+          <i class="fa-solid fa-plus"></i> New Project
+        </button>
+
+        <div class="user-profile-bar">
+          <div class="avatar" id="userAvatar">H</div>
+          <div class="user-info">
+            <div class="name" id="userName">Hridoy Sarker</div>
+            <div class="email" id="userEmail">hridoy@example.com</div>
+          </div>
+          <button class="logout-btn" id="logoutBtn" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+      </aside>
+
+      <!-- MAIN WORKSPACE -->
+      <main class="main-wrapper">
+        <header class="header">
+          <div class="header-title">
+            <h1 id="currentProjectTitle">CodeAlpha Platform Redesign</h1>
+          </div>
+          <div class="header-actions">
+            <button class="btn" style="background: rgba(255,255,255,0.08); color: #fff;" id="openInviteModal">
+              <i class="fa-solid fa-user-plus"></i> Members
+            </button>
+            <button class="btn" style="background: rgba(255,255,255,0.08); color: #fff;" id="openAddColumnModal">
+              <i class="fa-solid fa-folder-plus"></i> Add Column
+            </button>
+            <button class="btn btn-primary" style="width: auto;" id="openAddTaskModal">
+              <i class="fa-solid fa-plus"></i> Add Task
+            </button>
+            <button class="icon-btn" id="notificationsBtn" title="Notifications">
+              <i class="fa-regular fa-bell"></i>
+              <span class="notification-badge" id="notifBadge" style="display: none;"></span>
+            </button>
+          </div>
+        </header>
+
+        <!-- KANBAN BOARD CONTAINER -->
+        <div class="board-container" id="kanbanBoard">
+          <!-- Dynamically populated columns and task cards -->
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- NOTIFICATIONS DROPDOWN -->
+  <div class="notifications-dropdown" id="notificationsDropdown">
+    <div style="padding: 1rem; font-weight: 700; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+      <span>Notifications</span>
+      <a href="#" id="markNotifsRead" style="font-size: 0.75rem; color: var(--primary-color); text-decoration: none;">Mark all read</a>
+    </div>
+    <div id="notificationsList" style="max-height: 300px; overflow-y: auto;">
+      <!-- Dynamically populated -->
+    </div>
+  </div>
+
+  <!-- CREATE TASK MODAL -->
+  <div class="modal-overlay" id="taskModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="taskModalTitle">Create New Task</h2>
+        <button class="close-btn" onclick="closeModal('taskModal')">&times;</button>
+      </div>
+      <form id="createTaskForm">
+        <div class="form-group">
+          <label>Task Title</label>
+          <input type="text" id="taskTitleInput" class="form-input" placeholder="e.g., Design homepage banner" required>
+        </div>
+        <div class="form-group">
+          <label>Column / Status</label>
+          <select id="taskColumnSelect" class="form-input" required></select>
+        </div>
+        <div class="form-group">
+          <label>Priority</label>
+          <select id="taskPrioritySelect" class="form-input">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+            <option value="urgent">Urgent</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Due Date</label>
+          <input type="date" id="taskDueDateInput" class="form-input">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="taskDescInput" class="form-input" rows="3" placeholder="Add task details..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Create Task</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TASK DETAILS & COMMENTS MODAL -->
+  <div class="modal-overlay" id="taskDetailModal">
+    <div class="modal-box" style="max-width: 680px;">
+      <div class="modal-header">
+        <div class="prio-badge" id="detailPrioBadge">Medium</div>
+        <button class="close-btn" onclick="closeModal('taskDetailModal')">&times;</button>
+      </div>
+      <h2 id="detailTaskTitle" style="font-size: 1.4rem; font-weight: 700; margin-bottom: 0.5rem;">Task Title</h2>
+      <p id="detailTaskDesc" style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem; line-height: 1.5;">Task description text...</p>
+
+      <!-- Comments Feed -->
+      <div class="comments-section">
+        <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 1rem;"><i class="fa-regular fa-comments"></i> Discussion & Comments</h3>
+        <div class="comment-input-box">
+          <input type="text" id="commentInput" class="form-input" placeholder="Write a comment...">
+          <button class="btn btn-primary" id="postCommentBtn" style="width: auto;"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+        <div class="comment-list" id="commentList">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEW PROJECT MODAL -->
+  <div class="modal-overlay" id="projectModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>Create Group Project</h2>
+        <button class="close-btn" onclick="closeModal('projectModal')">&times;</button>
+      </div>
+      <form id="createProjectForm">
+        <div class="form-group">
+          <label>Project Name</label>
+          <input type="text" id="projectNameInput" class="form-input" placeholder="e.g. Mobile App Launch" required>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="projectDescInput" class="form-input" rows="2" placeholder="Brief project summary..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-layer-group"></i> Create Project</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD COLUMN MODAL -->
+  <div class="modal-overlay" id="columnModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>Add Board Column</h2>
+        <button class="close-btn" onclick="closeModal('columnModal')">&times;</button>
+      </div>
+      <form id="createColumnForm">
+        <div class="form-group">
+          <label>Column Title</label>
+          <input type="text" id="columnTitleInput" class="form-input" placeholder="e.g., Testing, Backlog" required>
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add Column</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
