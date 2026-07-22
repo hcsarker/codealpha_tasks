@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulseSocial — Connect, Share & Innovate</title>
+  <meta name="description" content="A modern glassmorphic mini social platform with real-time posts, comments, likes, and user profile management.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- LEFT NAVIGATION SIDEBAR -->
+    <aside class="sidebar-left">
+      <div class="brand">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <span class="brand-title">Pulse<span class="brand-accent">Social</span></span>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="#feed" class="nav-item active" id="navHome">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Home Feed</span>
+        </a>
+        <a href="#explore" class="nav-item" id="navExplore">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>Explore</span>
+        </a>
+        <a href="#profile" class="nav-item" id="navProfile">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Profile</span>
+        </a>
+      </nav>
+
+      <button class="btn btn-primary btn-compose" id="btnNewPostSidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>Create Post</span>
+      </button>
+
+      <div class="user-badge" id="userBadge">
+        <img src="" alt="Avatar" class="avatar avatar-sm" id="userBadgeAvatar">
+        <div class="user-info-text">
+          <span class="user-name" id="userBadgeName">Loading...</span>
+          <span class="user-handle" id="userBadgeHandle">@...</span>
+        </div>
+        <button class="btn-icon" id="btnLogout" title="Logout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+
+      <div class="guest-badge hidden" id="guestBadge">
+        <p class="guest-text">Join PulseSocial today!</p>
+        <button class="btn btn-primary btn-full" id="btnSidebarLogin">Log In / Sign Up</button>
+      </div>
+    </aside>
+
+    <!-- CENTER CONTENT AREA -->
+    <main class="main-content">
+      <!-- TOP HEADER -->
+      <header class="content-header">
+        <h1 class="header-title" id="pageTitle">Home Feed</h1>
+        <div class="header-actions">
+          <button class="btn btn-secondary btn-sm" id="btnRefreshFeed">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin-icon-on-click"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+            Refresh
+          </button>
+        </div>
+      </header>
+
+      <!-- FEED VIEW -->
+      <section id="viewFeed" class="view-section active">
+        <!-- CREATE POST INLINE BOX -->
+        <div class="create-post-card" id="inlineCreatePostCard">
+          <div class="create-post-header">
+            <img src="" alt="Avatar" class="avatar avatar-md" id="inlineUserAvatar">
+            <textarea id="postContentInput" placeholder="What's happening in your universe?" rows="3"></textarea>
+          </div>
+          <div class="create-post-options">
+            <div class="attachment-inputs">
+              <button class="btn-icon" id="btnToggleImageUrl" title="Add Image URL">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </button>
+              <input type="url" id="postImageUrlInput" placeholder="Paste image URL (e.g. Unsplash link)" class="image-url-input hidden">
+            </div>
+            <button class="btn btn-primary" id="btnSubmitPost">Publish</button>
+          </div>
+          <div id="imagePreviewContainer" class="image-preview-container hidden">
+            <img id="imagePreview" src="" alt="Preview">
+            <button class="btn-close-preview" id="btnRemoveImagePreview">&times;</button>
+          </div>
+        </div>
+
+        <!-- POSTS FEED CONTAINER -->
+        <div class="posts-feed" id="postsFeedContainer">
+          <div class="loading-spinner"></div>
+        </div>
+      </section>
+
+      <!-- EXPLORE VIEW -->
+      <section id="viewExplore" class="view-section hidden">
+        <div class="search-section">
+          <div class="search-bar-wrapper">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="exploreSearchInput" placeholder="Search people, tags, or posts..." class="search-input">
+          </div>
+        </div>
+
+        <div class="explore-tabs">
+          <button class="explore-tab active" data-tab="all">All</button>
+          <button class="explore-tab" data-tab="users">People</button>
+          <button class="explore-tab" data-tab="posts">Posts</button>
+        </div>
+
+        <div id="exploreResults" class="explore-results">
+          <!-- Dynamic Search Results -->
+        </div>
+      </section>
+
+      <!-- PROFILE VIEW -->
+      <section id="viewProfile" class="view-section hidden">
+        <div class="profile-card">
+          <div class="profile-banner" id="profileBanner"></div>
+          <div class="profile-header-body">
+            <div class="profile-avatar-row">
+              <img src="" alt="Avatar" class="avatar avatar-xl profile-avatar" id="profileAvatar">
+              <div class="profile-actions-row">
+                <button class="btn btn-outline" id="btnEditProfile">Edit Profile</button>
+                <button class="btn btn-primary hidden" id="btnFollowProfile">Follow</button>
+              </div>
+            </div>
+
+            <div class="profile-details">
+              <h2 class="profile-display-name" id="profileDisplayName">User Name</h2>
+              <span class="profile-handle" id="profileHandle">@username</span>
+              <p class="profile-bio" id="profileBio">No bio added yet.</p>
+              <div class="profile-meta">
+                <span class="meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  Joined <span id="profileJoined">2026</span>
+                </span>
+              </div>
+              <div class="profile-stats">
+                <div class="stat-item"><strong id="profilePostsCount">0</strong> <span>Posts</span></div>
+                <div class="stat-item"><strong id="profileFollowersCount">0</strong> <span>Followers</span></div>
+                <div class="stat-item"><strong id="profileFollowingCount">0</strong> <span>Following</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-posts-header">
+          <h3>User Posts</h3>
+        </div>
+        <div class="posts-feed" id="profilePostsFeed">
+          <div class="loading-spinner"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside class="sidebar-right">
+      <!-- QUICK SEARCH BAR -->
+      <div class="quick-search">
+        <div class="search-bar-wrapper">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="rightSidebarSearch" placeholder="Search PulseSocial" class="search-input">
+        </div>
+      </div>
+
+      <!-- DEMO ACCOUNT QUICK SWITCHER -->
+      <div class="card widget-card">
+        <h3 class="widget-title">⚡ Quick Account Switcher</h3>
+        <p class="widget-subtitle">Click to instantly log in as a demo user:</p>
+        <div class="quick-users-list">
+          <button class="quick-user-btn" data-username="alex" data-password="password123">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80" class="avatar avatar-sm" alt="Alex">
+            <div class="quick-user-text">
+              <span class="name">Alex Rivera</span>
+              <span class="handle">@alex</span>
+            </div>
+          </button>
+          <button class="quick-user-btn" data-username="sarah" data-password="password123">
+            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80" class="avatar avatar-sm" alt="Sarah">
+            <div class="quick-user-text">
+              <span class="name">Sarah Chen</span>
+              <span class="handle">@sarah</span>
+            </div>
+          </button>
+          <button class="quick-user-btn" data-username="dev_sam" data-password="password123">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80" class="avatar avatar-sm" alt="Sam">
+            <div class="quick-user-text">
+              <span class="name">Sam Taylor</span>
+              <span class="handle">@dev_sam</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- WHO TO FOLLOW WIDGET -->
+      <div class="card widget-card">
+        <h3 class="widget-title">Who to follow</h3>
+        <div id="whoToFollowList" class="who-to-follow-list">
+          <!-- Dynamic Suggestions -->
+        </div>
+      </div>
+
+      <!-- TRENDING TOPICS WIDGET -->
+      <div class="card widget-card">
+        <h3 class="widget-title">Trending Topics</h3>
+        <div class="trending-list">
+          <div class="trending-item">
+            <span class="category">Technology · Trending</span>
+            <strong class="tag">#GlassmorphicUI</strong>
+            <span class="post-count">14.2K Posts</span>
+          </div>
+          <div class="trending-item">
+            <span class="category">Full-Stack · Trending</span>
+            <strong class="tag">#ExpressAndSQLite</strong>
+            <span class="post-count">8.9K Posts</span>
+          </div>
+          <div class="trending-item">
+            <span class="category">Design · Trending</span>
+            <strong class="tag">#VanillaJSMagic</strong>
+            <span class="post-count">5.4K Posts</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-overlay hidden" id="authModal">
+    <div class="modal-card">
+      <button class="modal-close" id="btnCloseAuthModal">&times;</button>
+      <div class="auth-header">
+        <h2>Welcome to PulseSocial</h2>
+        <p>Connect with developers, creators, and innovators worldwide.</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabAuthLogin">Log In</button>
+        <button class="auth-tab" id="tabAuthRegister">Sign Up</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="formLogin" class="auth-form">
+        <div class="form-group">
+          <label for="loginUsername">Username or Email</label>
+          <input type="text" id="loginUsername" placeholder="alex or alex@example.com" required>
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Log In</button>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="formRegister" class="auth-form hidden">
+        <div class="form-group">
+          <label for="regUsername">Username</label>
+          <input type="text" id="regUsername" placeholder="e.g. john_doe" required>
+        </div>
+        <div class="form-group">
+          <label for="regDisplayName">Display Name</label>
+          <input type="text" id="regDisplayName" placeholder="e.g. John Doe" required>
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Email Address</label>
+          <input type="email" id="regEmail" placeholder="john@example.com" required>
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Password</label>
+          <input type="password" id="regPassword" placeholder="••••••••" required>
+        </div>
+        <div class="form-group">
+          <label for="regBio">Bio (Optional)</label>
+          <input type="text" id="regBio" placeholder="Tell the community about yourself...">
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- EDIT PROFILE MODAL -->
+  <div class="modal-overlay hidden" id="editProfileModal">
+    <div class="modal-card">
+      <button class="modal-close" id="btnCloseEditProfileModal">&times;</button>
+      <div class="auth-header">
+        <h2>Edit Profile</h2>
+        <p>Update your public identity on PulseSocial.</p>
+      </div>
+      <form id="formEditProfile" class="auth-form">
+        <div class="form-group">
+          <label for="editDisplayName">Display Name</label>
+          <input type="text" id="editDisplayName" required>
+        </div>
+        <div class="form-group">
+          <label for="editBio">Bio</label>
+          <textarea id="editBio" rows="3" placeholder="Write something awesome about yourself..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="editAvatarUrl">Avatar Image URL</label>
+          <input type="url" id="editAvatarUrl" placeholder="https://images.unsplash.com/...">
+        </div>
+        <div class="form-group">
+          <label for="editBannerUrl">Banner Image URL</label>
+          <input type="url" id="editBannerUrl" placeholder="https://images.unsplash.com/...">
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- SCRIPTS -->
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/components.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
